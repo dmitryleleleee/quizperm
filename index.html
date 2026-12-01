@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Интерактивный квиз</title>
+    <title>Современная Пермь — Квиз</title>
     <style>
         * {
             box-sizing: border-box;
@@ -11,158 +11,226 @@
             padding: 0;
         }
         body {
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background: linear-gradient(135deg, #1f1c2c, #928dab);
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(120deg, #e0c3fc 0%, #8ec5fc 100%);
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             padding: 20px;
-            color: #333;
+            color: #1e293b;
         }
         .quiz-container {
-            background: #ffffff;
-            border-radius: 20px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(16px);
+            border-radius: 28px;
+            box-shadow: 0 20px 45px -10px rgba(79, 70, 229, 0.2);
             width: 100%;
-            max-width: 600px;
-            padding: 35px;
+            max-width: 580px;
+            padding: 36px 32px;
             text-align: center;
+            position: relative;
+        }
+        .badge {
+            display: inline-block;
+            background: #f3e8ff;
+            color: #7e22ce;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            padding: 6px 14px;
+            border-radius: 99px;
+            margin-bottom: 14px;
         }
         h1 {
-            color: #2c3e50;
-            font-size: 28px;
-            margin-bottom: 15px;
+            color: #1e1b4b;
+            font-size: 30px;
+            margin-bottom: 12px;
             font-weight: 800;
+            letter-spacing: -0.5px;
         }
         p.subtitle {
-            color: #7f8c8d;
+            color: #64748b;
             font-size: 15px;
-            margin-bottom: 25px;
-            line-height: 1.5;
+            margin-bottom: 26px;
+            line-height: 1.6;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-question {
+            animation: fadeUp 0.35s ease forwards;
+        }
+        .progress-wrapper {
+            width: 100%;
+            height: 7px;
+            background-color: #f1f5f9;
+            border-radius: 99px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #8b5cf6, #3b82f6);
+            border-radius: 99px;
+            transition: width 0.4s ease;
+        }
+        .progress-text {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
         }
         .question-text {
-            font-size: 19px;
-            font-weight: 600;
-            color: #2c3e50;
-            margin-bottom: 20px;
-            line-height: 1.4;
+            font-size: 19.5px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 22px;
+            line-height: 1.45;
         }
         .quiz-image {
             width: 100%;
             height: 220px;
             object-fit: cover;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border-radius: 18px;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.12);
         }
         .btn {
             display: block;
             width: 100%;
-            background: #34495e;
-            color: white;
-            border: none;
-            padding: 14px 20px;
-            margin: 12px 0;
-            border-radius: 10px;
-            font-size: 16px;
+            background: #f8fafc;
+            color: #334155;
+            border: 1.5px solid #e2e8f0;
+            padding: 15px 20px;
+            margin: 10px 0;
+            border-radius: 14px;
+            font-size: 15.5px;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s ease;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
         }
         .btn:hover {
-            background: #2c3e50;
+            background: #f5f3ff;
+            border-color: #a78bfa;
+            color: #6d28d9;
             transform: translateY(-2px);
-            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+            box-shadow: 0 6px 15px -3px rgba(139, 92, 246, 0.15);
         }
         .btn.correct-flash {
-            background-color: #2ecc71 !important;
-            color: white !important;
-            transform: scale(1.02);
+            background: #10b981 !important;
+            border-color: #10b981 !important;
+            color: #ffffff !important;
+            box-shadow: 0 8px 18px -4px rgba(16, 185, 129, 0.35);
         }
         .btn.wrong-flash {
-            background-color: #e74c3c !important;
-            color: white !important;
+            background: #f43f5e !important;
+            border-color: #f43f5e !important;
+            color: #ffffff !important;
+            box-shadow: 0 8px 18px -4px rgba(244, 63, 94, 0.35);
         }
         .disabled-clicks {
             pointer-events: none;
         }
         .btn-start {
-            background: #e74c3c;
-            font-size: 18px;
-            padding: 16px;
-            margin-top: 20px;
+            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+            border: none;
+            color: #ffffff;
+            font-size: 16.5px;
+            font-weight: 700;
+            padding: 17px;
+            margin-top: 15px;
+            box-shadow: 0 10px 22px -5px rgba(124, 58, 237, 0.35);
         }
         .btn-start:hover {
-            background: #c0392b;
+            background: linear-gradient(135deg, #6d28d9, #4338ca);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 14px 26px -5px rgba(124, 58, 237, 0.45);
         }
-        .progress-text {
-            font-size: 13px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #95a5a6;
-            margin-bottom: 10px;
-            font-weight: bold;
-        }
-        .screen {
+        .btn-next {
+            background: #1e293b;
+            border: none;
+            color: #ffffff;
+            font-weight: 700;
+            margin-top: 18px;
             display: none;
+            box-shadow: 0 8px 18px -4px rgba(30, 41, 59, 0.25);
         }
-        .screen.active {
-            display: block;
+        .btn-next:hover {
+            background: #334155 !important;
+            color: #ffffff !important;
+            transform: translateY(-2px);
         }
+        .screen { display: none; }
+        .screen.active { display: block; animation: fadeUp 0.4s ease forwards; }
         .result-score {
-            font-size: 48px;
+            font-size: 54px;
             font-weight: 800;
-            color: #27ae60;
-            margin: 20px 0;
+            background: linear-gradient(135deg, #7c3aed, #2563eb);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 10px 0;
+            letter-spacing: -1px;
         }
         .result-rank {
-            font-size: 18px;
-            font-weight: 600;
-            color: #7f8c8d;
-            margin-bottom: 25px;
+            font-size: 16.5px;
+            font-weight: 500;
+            color: #475569;
+            margin-bottom: 28px;
+            line-height: 1.5;
         }
         .explanation-box {
-            background-color: #f8f9fa;
-            border-left: 5px solid #e74c3c;
-            padding: 15px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #8b5cf6;
+            padding: 16px;
             margin-top: 20px;
-            border-radius: 4px;
+            border-radius: 12px;
             text-align: left;
             font-size: 14px;
             line-height: 1.6;
-            color: #555;
+            color: #334155;
             display: none;
+            animation: fadeUp 0.3s ease forwards;
         }
-        .btn-next {
-            background: #3498db;
-            margin-top: 15px;
-            display: none;
-        }
-        .btn-next:hover {
-            background: #2980b9;
+        .fact-title {
+            display: block;
+            font-weight: 700;
+            color: #7c3aed;
+            margin-bottom: 6px;
+            font-size: 14.5px;
         }
     </style>
 </head>
 <body>
-
     <div class="quiz-container">
         
         <!-- ЭКРАН 1: СТАРТ -->
         <div id="start-screen" class="screen active">
+            <div class="badge">Пермь • Квиз</div>
             <h1>Современная Пермь</h1>
-            <p class="subtitle">Интерактивный квиз по истории, культуре и современности Пермского края. Проверь свои знания и пройди путь от позера до реального пермяка!</p>
+            <p class="subtitle">Интерактивный тест о местах, культуре и современной жизни города. Проверь, насколько хорошо ты знаешь Пермь.</p>
             <img src="quiz.jpg" class="quiz-image" alt="Пермь">
             <button class="btn btn-start" onclick="startQuiz()">Начать игру</button>
         </div>
 
         <!-- ЭКРАН 2: ПРОЦЕСС ИГРЫ -->
         <div id="game-screen" class="screen">
-            <div class="progress-text" id="progress-bar">Приготовьтесь...</div>
-            <img id="quiz-img" src="" class="quiz-image" alt="Иллюстрация" style="display: none;">
-            <div class="question-text" id="question-field">Загрузка...</div>
-            <div id="options-field"></div>
+            <div class="progress-text" id="progress-bar">Загрузка...</div>
+            <div class="progress-wrapper">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            
+            <div id="question-wrapper">
+                <img id="quiz-img" src="" class="quiz-image" alt="Иллюстрация" style="display: none;">
+                <div class="question-text" id="question-field">Загрузка...</div>
+                <div id="options-field"></div>
+            </div>
             
             <div id="explanation-field" class="explanation-box"></div>
             <button id="next-btn" class="btn btn-next" onclick="goToNextQuestion()">Дальше →</button>
@@ -170,14 +238,28 @@
 
         <!-- ЭКРАН 3: ФИНАЛ -->
         <div id="result-screen" class="screen">
-            <h1>Игра окончена!</h1>
-            <p class="subtitle">Ваш результат:</p>
+            <div class="badge">Итоги</div>
+            <h1>Тест пройден</h1>
+            <p class="subtitle" style="margin-bottom: 8px;">Твой результат:</p>
             <div class="result-score" id="score-field">0 / 0</div>
-            <div class="result-rank" id="rank-field">Звание</div>
+            <div class="result-rank" id="rank-field"></div>
             
-            <button class="btn btn-start" onclick="shareResult()">Поделиться результатом</button>
-            <p style="margin-top: 20px;">
-                <a href="#" onclick="restartQuiz(); return false;" style="color: #34495e; font-weight: 600; text-decoration: none; border-bottom: 1px dashed #34495e;">Пройти игру заново</a>
+            <button class="btn btn-start" id="main-share-btn" onclick="toggleShareMenu()">Поделиться результатом</button>
+            
+            <div id="share-buttons-panel" style="display: none; margin-top: 15px; gap: 10px; flex-direction: column;">
+                <button class="btn" style="background: #24A1DE; border-color: #24A1DE; color: white;" onclick="shareToTelegram()">
+                    ✈️ Отправить в Telegram
+                </button>
+                <button class="btn" style="background: #0077FF; border-color: #0077FF; color: white;" onclick="shareToVK()">
+                    🌐 Поделиться ВКонтакте
+                </button>
+                <button class="btn" style="background: #64748b; border-color: #64748b; color: white;" onclick="copyResultText()">
+                    📋 Скопировать текст
+                </button>
+            </div>
+            
+            <p style="margin-top: 24px;">
+                <a href="#" onclick="restartQuiz(); return false;" style="color: #7c3aed; font-size: 14.5px; font-weight: 700; text-decoration: none; border-bottom: 1.5px dashed #7c3aed; padding-bottom: 2px;">Пройти ещё раз</a>
             </p>
         </div>
 
@@ -185,74 +267,144 @@
     <script>
         const originalDatabase = [
             {
-                question: "Какая масштабная надпись, установленная на набережной Камы, стала неофициальным символом современной Перми и главным местом для туристических фото?",
-                options: ["«Пермь — территория будущего»", "«Счастье не за горами»", "«Вся жизнь — на Каме»", "«Сердце Урала здесь»"],
+                question: "Какая масштабная надпись, установленная на набережной Камы, стала неофициальным символом современной Перми?",
+                options: ["«Пермь — территория будущего»", "«Счастье не за горами»", "«Здесь начинается Урал»", "«Люблю тебя, Пермь»"],
                 correct: 1, 
                 image: "набережная.jpg",
-                explanation: "ℹ️ <b>Исторический факт:</b> Знаменитый арт-объект «Счастье не за горами» был создан художником Борисом Матросовым для подмосковного фестиваля «Арт-Поле», а в Перми его установили в 2009 году."
+                explanation: "<span class='fact-title'>🔓 Открыт новый факт</span>Знаменитый арт-объект «Счастье не за горами» был создан художником Борисом Матросовым для подмосковного фестиваля «Арт-Поле», а в Перми его установили в 2009 году."
             },
             {
-                question: "Какое необычное прозвище исторически закрепилось за жителями Перми?",
-                options: ["Пермяк — копченые уши", "Пермяк — вареные уши", "Пермяк — соленые уши", "Пермяк — тяжелые уши"],
+                question: "Какое историческое прозвище закрепилось за жителями Перми благодаря главному местному промыслу?",
+                options: ["Пермяк — медные руки", "Пермяк — уральский соболь", "Пермяк — соленые уши", "Пермяк — камский бурлак"],
                 correct: 2,
-                image: "пермяк соленые уши.jpg",
-                explanation: "ℹ️ <b>Исторический факт:</b> Прозвище связано с главным промыслом региона — солеварением. Рабочие таскали на плечах мешки с солью, она просыпалась на уши, из-за чего они постоянно шелушились и краснели."
+                image: "salt_ears.jpg",
+                explanation: "<span class='fact-title'>🔓 Открыт новый факт</span>Прозвище связано с солеварением. Рабочие таскали на плечах тяжёлые мешки с солью, она просыпалась на уши, из-за чего они постоянно шелушились и краснели."
             },
             {
-                question: "Как называется популярное среди молодёжи общественное пространство в самом центре Перми, где расположены скейт-парк, уличные тренажеры, амфитеатр и зоны для отдыха?",
-                options: ["Городская эспланада", "Парк Горького", "Экстрим-парк", "Сад Миндовского"],
+                question: "Как называется популярное среди молодёжи пространство у Перми-II со скейт-парком, памп-треком и уличными тренажёрами?",
+                options: ["Городская эспланада", "Сад им. Миндовского", "Экстрим-парк", "Парк «Оранжевое лето»"],
                 correct: 2, 
                 image: "экстрим.jpg",
-                explanation: "ℹ️ <b>Исторический факт:</b> Пермский Экстрим-парк был открыт в 2009 году и стал первым бетонным спотом подобного масштаба в России, построенным по профессиональным американским чертежам."
+                explanation: "<span class='fact-title'>🔓 Открыт новый факт</span>Пермский Экстрим-парк был открыт в 2009 году и стал первым бетонным спотом подобного масштаба в России, построенным по профессиональным проектам."
             },
             {
-                question: "В каком известном российском комедийном сериале Пермь является основным местом действия, а его герои прославили город на всю страну?",
-                options: ["Реальные пацаны", "Интерны", "Универ", "Физрук"],
+                question: "Какой известный комедийный сериал снимался в Перми и прославил местный колорит на всю страну?",
+                options: ["Реальные пацаны", "Улица", "Зона комфорта", "Жуки"],
                 correct: 0,
-                image: "реальные пацаны.jpg",
-                explanation: "ℹ️ <b>Исторический факт:</b> Сериал «Реальные пацаны» снимался именно в Перми, а сам проект официально признан культурным достоянием Пермского края за точное отображение местного уральского колорита."
+                image: "real_guys.jpg",
+                explanation: "<span class='fact-title'>🔓 Открыт новый факт</span>Сериал «Реальные пацаны» снимался на реальных улицах Перми, а многие локации из него стали неофициальными туристическими точками."
             },
             {
-                question: "Какая независимая концертная площадка Перми, расположенная в здании старинного кинотеатра, совмещает дух классики и современный лофт-дизайн, являясь центром притяжения для творческой молодёжи?",
-                options: ["ДК им. Солдатова", "Частная филармония «Триумф»", "Органный зал", "ДК Калинина"],
+                question: "Какая независимая концертная площадка Перми в здании старинного кинотеатра объединяет классику, лектории и инди-музыку?",
+                options: ["Органный зал", "Частная филармония «Триумф»", "Сцена-Молот", "ДК им. Солдатова"],
                 correct: 1, 
                 image: "триумф.jpg",
-                explanation: "ℹ️ <b>Исторический факт:</b> «Триумф» располагается в помещении одного из старейших кинотеатров дореволюционной Перми — бывший электро-театр «Художественный», открытый ещё в 1913 году."
+                explanation: "<span class='fact-title'>🔓 Открыт новый факт</span>«Триумф» располагается в здании бывшего электро-театра «Художественный», открытого в Перми ещё в 1913 году."
             },
             {
-                question: "Какое грандиозное историческое событие, полностью преобразившее городскую инфраструктуру, парки и набережную, Пермь отпраздновала в 2023 году?",
-                options: ["250-летие города", "400-летие города", "100-летие университета", "300-летие города"],
+                question: "Какой юбилей со дня основания Пермь масштабно отметила в 2023 году?",
+                options: ["250-летие города", "275-летие города", "350-летие города", "300-летие города"],
                 correct: 3,
                 image: "300.jpg",
-                explanation: "ℹ️ <b>Исторический факт:</b> Годом основания Перми считается 1723 год, когда началось строительство Егошихинского медеплавильного завода. В 2023 году столица Прикамья отметила свой большой 300-летний юбилей."
+                explanation: "<span class='fact-title'>🔓 Открыт новый факт</span>Годом основания Перми считается 1723 год, когда началось строительство Егошихинского медеплавильного завода."
             },
             {
-                question: "Какое культовое молодежное блюдо, ставшее гастрономическим символом Пермского края, традиционно готовится из тонкого теста с начинкой из мяса, грибов или пистиков (дикого хвоща)?",
-                options: ["Уральские пельмени", "Посикунчики", "Пермские шанежки", "Камские пироги"],
+                question: "Какое локальное блюдо стало главным гастрономическим брендом Пермского края?",
+                options: ["Шаньги с картошкой", "Посикунчики", "Кулебяка с рыбой", "Курник по-уральски"],
                 correct: 1, 
                 image: "посикунчики.jpg",
-                explanation: "ℹ️ <b>Исторический факт:</b> Посикунчики — это маленькие жареные пирожки. Своё название они получили из-за того, что внутри очень много бульона и при откусывании они брызжут («сикают»)."
+                explanation: "<span class='fact-title'>🔓 Открыт новый факт</span>Посикунчики — маленькие жареные пирожки с мясом или пистиками. Название появилось из-за того, что при откусывании они брызжут («сикают») горячим бульоном."
             },
             {
-                question: "Как называется знаменитый пермский музей современного искусства, ставший в свое время эпицентром «пермской культурной революции»?",
-                options: ["Пермская галерея", "PERMM", "Музей древностей", "Дом Дягилева"],
+                question: "Как называется пермский музей современного искусства, ставший одним из символов культурной жизни города?",
+                options: ["Музей древностей", "PERMM", "Арт-резиденция", "Дом Дягилева"],
                 correct: 1,
                 image: "permm.jpg",
-                explanation: "ℹ️ <b>Исторический факт:</b> Музей PERMM долгое время располагался в здании бывшего Речного вокзала и стал первым и самым громким музеем современного искусства в России за пределами Москвы и Санкт-Петербурга."
+                explanation: "<span class='fact-title'>🔓 Открыт новый факт</span>Музей PERMM стал первым музеем современного искусства в России за пределами Москвы и Санкт-Петербурга."
             },
             {
-                question: "Как называется один из самых современных и популярный среди молодежи концертный зал в Перми?",
-                options: ["Триумф", "Радиус", "Свобода", "IMALL"],
+                question: "Как называется крупный клубный концертный зал Перми, где регулярно проходят выступления популярных молодёжных артистов?",
+                options: ["Триумф", "Мичурин", "Свобода", "Кристалл"],
                 correct: 2,
                 image: "свобода.jpg",
-                explanation: "ℹ️ <b>Исторический факт:</b> «Свобода Концерт Холл» на ул. Краснофлотской — это одна из главных больших клубных площадок города, ориентированная на масштабные живые выступления современных молодежных артистов."
+                explanation: "<span class='fact-title'>🔓 Открыт новый факт</span>«Свобода Концерт Холл» — одна из главных концертных площадок города для масштабных живых выступлений и фестивалей."
             },
             {
-                question: "Как называется один из самых современных, технологичных и крупных многофункциональных спортивных комплексов Перми, открытый в микрорайоне Парковый к 300-летию города для соревнований и концертов?",
-                options: ["Спортивный комплекс «Энергия»", "УДС «Молот»", "Спорткомплекс «Олимпия»", "Спортхолл"],
+                question: "Как называется многофункциональный спортивный комплекс с бассейном и аренами, открытый в микрорайоне Парковый?",
+                options: ["Спорткомплекс «Энергия»", "УДС «Молот»", "Спорткомплекс «Олимпия»", "Манеж «Спартак»"],
                 correct: 0,
                 image: "energy.jpg",
-                explanation: "ℹ️ <b>Исторический факт:</b> Новый спорткомплекс «Энергия» на Парковом был полностью реконструирован в рамках большой инфраструктурной программы «Пермь-300» и включает в себя бассейны, арены и теннисные корты."
+                explanation: "<span class='fact-title'>🔓 Открыт новый факт</span>Новый спорткомплекс «Энергия» построили к 300-летию Перми — внутри есть универсальные игровые залы, бассейн и открытый стадион."
+            },
+            {
+                question: "Какая известная пермская IT-компания из технопарка Morion Digital разрабатывает автономных сервисных роботов?",
+                options: ["Promobot", "Macroscop", "ЭР-Телеком", "ИнфоWatch"],
+                correct: 0,
+                image: "promobot.jpg",
+                explanation: "<span class='fact-title'>🔓 Открыт новый факт</span>Все четыре варианта связаны с IT-сферой Перми, но именно Promobot выпускает антропоморфных роботов, работающих более чем в 40 странах мира."
+            },
+            {
+                question: "Какое здание в Перми, построенное в стиле советского модернизма, по форме напоминает приземлившуюся летающую тарелку?",
+                options: ["Пермский цирк", "Театр-Театр", "Пермский планетарий", "Дворец молодёжи"],
+                correct: 0,
+                image: "circus.jpg",
+                explanation: "<span class='fact-title'>🔓 Открыт новый факт</span>Здание Пермского государственного цирка открыли в 1970 году. Его уникальный купол построен без внутренних опорных колонн."
+            },
+            {
+                question: "На каких гигантских скалах Пермского края снимали ключевые сцены фильма «Географ глобус пропил»?",
+                options: ["Усьвинские столбы", "Камень Ветлан", "Гора Полюд", "Помяненный камень"],
+                correct: 0,
+                image: "usva.jpg",
+                explanation: "<span class='fact-title'>🔓 Открыт новый факт</span>Все четыре вершины находятся в Пермском крае, но съёмки фильма проходили именно на Усьвинских столбах и знаменитом камне Чёртов Палец."
+            },
+            {
+                question: "Как называется главная открытая площадь в центре Перми между Театром-Театром и Заксобранием, где работает светомузыкальный фонтан?",
+                options: ["Городская эспланада", "Соборная площадь", "Театральный сквер", "Октябрьская площадь"],
+                correct: 0,
+                image: "esplanade.jpg",
+                explanation: "<span class='fact-title'>🔓 Открыт новый факт</span>Все эти локации находятся в центре Перми, но именно на эспланаде проходят главные городские концерты, фестивали и работают плоскостные фонтаны."
+            },
+            {
+                question: "Какой международный культурный фестиваль в Перми носит имя знаменитого уроженца города, организатора «Русских сезонов» в Париже?",
+                options: ["Дягилевский фестиваль", "Флаэртиана", "Белые ночи в Перми", "Строгановская весна"],
+                correct: 0,
+                image: "diaghilev.jpg",
+                explanation: "<span class='fact-title'>🔓 Открыт новый факт</span>Дягилевский фестиваль — одно из главных событий в мире современного театра, оперы и балета, ежегодно собирающее зрителей со всей страны."
+            },
+            {
+                question: "Какая пещера Пермского края знаменита многолетними ледяными сталактитами и десятками подземных озёр?",
+                options: ["Кунгурская ледяная пещера", "Ординская подводная пещера", "Дивья пещера", "Кизеловская пещера"],
+                correct: 0,
+                image: "kungur.jpg",
+                explanation: "<span class='fact-title'>🔓 Открыт новый факт</span>Все перечисленные пещеры реально существуют в Прикамье, но туристической визитной карточкой с ледяными гротами является именно Кунгурская."
+            },
+            {
+                question: "Какой новейший российский авиадвигатель серийно производят на пермских предприятиях для лайнера МС-21?",
+                options: ["ПД-14", "ПС-90А", "РД-276", "ТВ7-117"],
+                correct: 0,
+                image: "pd14.jpg",
+                explanation: "<span class='fact-title'>🔓 Открыт новый факт</span>ПС-90А и ракетный РД-276 тоже выпускаются в Перми, но именно ПД-14 стал первым за десятилетия полностью новым российским турбовентиляторным двигателем."
+            },
+            {
+                question: "Как называется скальный массив в Гремячинском округе, напоминающий улочки и площади заброшенного древнего города?",
+                options: ["Каменный город", "Молёбская зона", "Чёртово городище", "Хохловка"],
+                correct: 0,
+                image: "stone_town.jpg",
+                explanation: "<span class='fact-title'>🔓 Открыт новый факт</span>Каменный город образовался миллионы лет назад в русле древней реки. У местных проходов между скалами есть свои названия: Большая улица, Проспект и Площадь."
+            },
+            {
+                question: "На территории какого бывшего завода в центре Перми открылось крупное социокультурное пространство для фестивалей и выставок?",
+                options: ["Завод Шпагина", "Мотовилихинские заводы", "Завод им. Дзержинского", "Велта"],
+                correct: 0,
+                image: "shpagin.jpg",
+                explanation: "<span class='fact-title'>🔓 Открыт новый факт</span>Бывший паровозоремонтный завод им. А. А. Шпагина превратился в одну из главных площадок для городских маркетов, концертов и культурных событий."
+            },
+            {
+                question: "Как называется знаменитая бронзовая скульптура напротив ЦУМа, которой туристы трут нос на удачу?",
+                options: ["Легенда о пермском медведе", "Памятник Василию Татищеву", "Пермяк — солёные уши", "Кама-река"],
+                correct: 0,
+                image: "bear.jpg",
+                explanation: "<span class='fact-title'>🔓 Открыт новый факт</span>Все эти памятники находятся в центре Перми, но скульптура идущего медведя расположена именно на улице Ленина напротив ЦУМа."
             }
         ];
         let quizDatabase = [];
@@ -301,9 +453,17 @@
             document.getElementById('explanation-field').style.display = 'none';
             document.getElementById('next-btn').style.display = 'none';
 
+            const wrapper = document.getElementById('question-wrapper');
+            wrapper.classList.remove('animate-question');
+            void wrapper.offsetWidth;
+            wrapper.classList.add('animate-question');
+
             const data = quizDatabase[currentIdx];
             
             document.getElementById('progress-bar').innerText = `Вопрос ${currentIdx + 1} из ${quizDatabase.length}`;
+            const progressPercent = ((currentIdx) / quizDatabase.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+
             document.getElementById('question-field').innerText = data.question;
             
             const imgElement = document.getElementById('quiz-img');
@@ -334,6 +494,9 @@
             
             optionsBox.classList.add('disabled-clicks');
             
+            const progressPercent = ((currentIdx + 1) / quizDatabase.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+
             if (selectedIdx === data.correct) {
                 userScore++;
                 buttons[selectedIdx].classList.add('correct-flash');
@@ -366,33 +529,59 @@
         }
 
         function finishQuiz() {
+            document.getElementById('share-buttons-panel').style.display = 'none';
+            document.getElementById('main-share-btn').style.display = 'block';
+
             changeScreen('result-screen');
             document.getElementById('score-field').innerText = `${userScore} из ${quizDatabase.length}`;
             
-            let rank = "";
+            let comment = "";
             if (userScore === quizDatabase.length) {
-                rank = "🧠 Настоящий гений, сверхразум!";
-            } else if (userScore >= 7) {
-                rank = "🐻 Почетный Пермяк соленые уши";
-            } else if (userScore >= 3) {
-                rank = "🦖 Динозавр из Пермского периода";
+                comment = "Ни одной ошибки. Знаешь о Перми всё.";
+            } else if (userScore >= 15) {
+                comment = "Отличный результат, город знаешь хорошо.";
+            } else if (userScore >= 8) {
+                comment = "Неплохо, но пару мест на карте ещё стоит изучить.";
             } else {
-                rank = "nice try bro((";
+                comment = "Кажется, ты здесь недавно. Самое время погулять по городу.";
             }
-            document.getElementById('rank-field').innerText = `Ваше звание: ${rank}`;
+            document.getElementById('rank-field').innerText = comment;
         }
 
-        function shareResult() {
-            const rankText = document.getElementById('rank-field').innerText;
-            const scoreText = document.getElementById('score-field').innerText;
-            const shareText = `🚀 Я прошёл интерактивный квиз «Современная Пермь»!\n🎯 Мой результат: ${scoreText}.\n${rankText}\n\nПроверь свои знания!`;
+        function toggleShareMenu() {
+            const panel = document.getElementById('share-buttons-panel');
+            const mainBtn = document.getElementById('main-share-btn');
+            if (panel.style.display === 'none') {
+                panel.style.display = 'flex';
+                mainBtn.style.display = 'none';
+            }
+        }
 
+        function getShareMessage() {
+            const scoreText = document.getElementById('score-field').innerText;
+            return `Мой результат в квизе о современной Перми: ${scoreText}.\nПопробуй пройти и ты!`;
+        }
+
+        function shareToTelegram() {
+            const text = encodeURIComponent(getShareMessage());
+            const currentUrl = encodeURIComponent(window.location.href);
+            window.open(`https://t.me{currentUrl}&text=${text}`, '_blank');
+        }
+
+        function shareToVK() {
+            const text = encodeURIComponent(getShareMessage());
+            const currentUrl = encodeURIComponent(window.location.href);
+            window.open(`https://vk.com{currentUrl}&title=${encodeURIComponent("Квиз: Современная Пермь")}&comment=${text}`, '_blank');
+        }
+
+        function copyResultText() {
+            const text = `${getShareMessage()}\n${window.location.href}`;
             if (navigator.clipboard) {
-                navigator.clipboard.writeText(shareText)
-                    .then(() => alert("Результат скопирован в буфер обмена!"))
-                    .catch(() => alert(shareText));
+                navigator.clipboard.writeText(text)
+                    .then(() => alert("Текст и ссылка скопированы!"))
+                    .catch(() => alert(text));
             } else {
-                alert(shareText);
+                alert(text);
             }
         }
 
