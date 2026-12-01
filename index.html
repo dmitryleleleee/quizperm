@@ -407,9 +407,20 @@
                 explanation: "<span class='fact-title'>🔓 Открыт новый факт</span>Все эти памятники находятся в центре Перми, но скульптура идущего медведя расположена именно на улице Ленина напротив ЦУМа."
             }
         ];
-        let quizDatabase = [];
+                let quizDatabase = [];
         let currentIdx = 0;
         let userScore = 0;
+
+        // Фоновая предзагрузка всех картинок при открытии сайта
+        function preloadImages() {
+            originalDatabase.forEach(item => {
+                if (item.image) {
+                    const img = new Image();
+                    img.src = item.image;
+                }
+            });
+        }
+        preloadImages();
 
         function shuffle(array) {
             for (let i = array.length - 1; i > 0; i--) {
@@ -466,13 +477,18 @@
 
             document.getElementById('question-field').innerText = data.question;
             
+            // Сразу скрываем старую картинку, чтобы она не мелькала на новом вопросе
             const imgElement = document.getElementById('quiz-img');
+            imgElement.style.display = 'none';
+            
             if (data.image) {
+                imgElement.onload = function() {
+                    this.style.display = 'block';
+                };
+                imgElement.onerror = function() {
+                    this.style.display = 'none';
+                };
                 imgElement.src = data.image;
-                imgElement.style.display = 'block';
-                imgElement.onerror = function() { this.style.display = 'none'; };
-            } else {
-                imgElement.style.display = 'none';
             }
             
             const optionsBox = document.getElementById('options-field');
@@ -548,30 +564,44 @@
             document.getElementById('rank-field').innerText = comment;
         }
 
-        function toggleShareMenu() {
-            const panel = document.getElementById('share-buttons-panel');
-            const mainBtn = document.getElementById('main-share-btn');
-            if (panel.style.display === 'none') {
-                panel.style.display = 'flex';
-                mainBtn.style.display = 'none';
-            }
-        }
-
         function getShareMessage() {
             const scoreText = document.getElementById('score-field').innerText;
             return `Мой результат в квизе о современной Перми: ${scoreText}.\nПопробуй пройти и ты!`;
         }
 
+        // На телефонах открывает системное меню "Поделиться", на ПК — панель кнопок
+        function toggleShareMenu() {
+            const shareText = getShareMessage();
+            const shareUrl = window.location.href;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Современная Пермь — Квиз',
+                    text: shareText,
+                    url: shareUrl
+                }).catch(() => {});
+            } else {
+                const panel = document.getElementById('share-buttons-panel');
+                const mainBtn = document.getElementById('main-share-btn');
+                panel.style.display = 'flex';
+                mainBtn.style.display = 'none';
+            }
+        }
+
         function shareToTelegram() {
             const text = encodeURIComponent(getShareMessage());
             const currentUrl = encodeURIComponent(window.location.href);
-            window.open(`https://t.me{currentUrl}&text=${text}`, '_blank');
+            // Прямой переход вместо window.open, чтобы браузер не блокировал как рекламу
+            window.location.href = `https://t.me{currentUrl}&text=${text}`;
         }
 
         function shareToVK() {
-            const text = encodeURIComponent(getShareMessage());
+            const fullText = `${getShareMessage()}\n${window.location.href}`;
             const currentUrl = encodeURIComponent(window.location.href);
-            window.open(`https://vk.com{currentUrl}&title=${encodeURIComponent("Квиз: Современная Пермь")}&comment=${text}`, '_blank');
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(fullText).catch(() => {});
+            }
+            window.location.href = `https://vk.com{currentUrl}`;
         }
 
         function copyResultText() {
