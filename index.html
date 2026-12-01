@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивный квиз</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #1f1c2c, #928dab);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        .quiz-container {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 600px;
+            padding: 35px;
+            text-align: center;
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            margin-bottom: 15px;
+            font-weight: 800;
+        }
+        p.subtitle {
+            color: #7f8c8d;
+            font-size: 15px;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+        .question-text {
+            font-size: 19px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+        .quiz-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            background: #34495e;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            margin: 12px 0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .btn:hover {
+            background: #2c3e50;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+        }
+        .btn.correct-flash {
+            background-color: #2ecc71 !important;
+            color: white !important;
+            transform: scale(1.02);
+        }
+        .btn.wrong-flash {
+            background-color: #e74c3c !important;
+            color: white !important;
+        }
+        .disabled-clicks {
+            pointer-events: none;
+        }
+        .btn-start {
+            background: #e74c3c;
+            font-size: 18px;
+            padding: 16px;
+            margin-top: 20px;
+        }
+        .btn-start:hover {
+            background: #c0392b;
+        }
+        .progress-text {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #95a5a6;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .screen {
+            display: none;
+        }
+        .screen.active {
+            display: block;
+        }
+        .result-score {
+            font-size: 48px;
+            font-weight: 800;
+            color: #27ae60;
+            margin: 20px 0;
+        }
+        .result-rank {
+            font-size: 18px;
+            font-weight: 600;
+            color: #7f8c8d;
+            margin-bottom: 25px;
+        }
+        .explanation-box {
+            background-color: #f8f9fa;
+            border-left: 5px solid #e74c3c;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+            text-align: left;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #555;
+            display: none;
+        }
+        .btn-next {
+            background: #3498db;
+            margin-top: 15px;
+            display: none;
+        }
+        .btn-next:hover {
+            background: #2980b9;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        
+        <!-- ЭКРАН 1: СТАРТ -->
+        <div id="start-screen" class="screen active">
+            <h1>Современная Пермь</h1>
+            <p class="subtitle">Интерактивный квиз по истории, культуре и современности Пермского края. Проверь свои знания и пройди путь от позера до реального пермяка!</p>
+            <img src="quiz.jpg" class="quiz-image" alt="Пермь">
+            <button class="btn btn-start" onclick="startQuiz()">Начать игру</button>
+        </div>
+
+        <!-- ЭКРАН 2: ПРОЦЕСС ИГРЫ -->
+        <div id="game-screen" class="screen">
+            <div class="progress-text" id="progress-bar">Приготовьтесь...</div>
+            <img id="quiz-img" src="" class="quiz-image" alt="Иллюстрация" style="display: none;">
+            <div class="question-text" id="question-field">Загрузка...</div>
+            <div id="options-field"></div>
+            
+            <div id="explanation-field" class="explanation-box"></div>
+            <button id="next-btn" class="btn btn-next" onclick="goToNextQuestion()">Дальше →</button>
+        </div>
+
+        <!-- ЭКРАН 3: ФИНАЛ -->
+        <div id="result-screen" class="screen">
+            <h1>Игра окончена!</h1>
+            <p class="subtitle">Ваш результат:</p>
+            <div class="result-score" id="score-field">0 / 0</div>
+            <div class="result-rank" id="rank-field">Звание</div>
+            
+            <button class="btn btn-start" onclick="shareResult()">Поделиться результатом</button>
+            <p style="margin-top: 20px;">
+                <a href="#" onclick="restartQuiz(); return false;" style="color: #34495e; font-weight: 600; text-decoration: none; border-bottom: 1px dashed #34495e;">Пройти игру заново</a>
+            </p>
+        </div>
+
+    </div>
+    <script>
+        const originalDatabase = [
+            {
+                question: "Какая масштабная надпись, установленная на набережной Камы, стала неофициальным символом современной Перми и главным местом для туристических фото?",
+                options: ["«Пермь — территория будущего»", "«Счастье не за горами»", "«Вся жизнь — на Каме»", "«Сердце Урала здесь»"],
+                correct: 1, 
+                image: "набережная.jpg",
+                explanation: "ℹ️ <b>Исторический факт:</b> Знаменитый арт-объект «Счастье не за горами» был создан художником Борисом Матросовым для подмосковного фестиваля «Арт-Поле», а в Перми его установили в 2009 году."
+            },
+            {
+                question: "Какое необычное прозвище исторически закрепилось за жителями Перми?",
+                options: ["Пермяк — копченые уши", "Пермяк — вареные уши", "Пермяк — соленые уши", "Пермяк — тяжелые уши"],
+                correct: 2,
+                image: "пермяк соленые уши.jpg",
+                explanation: "ℹ️ <b>Исторический факт:</b> Прозвище связано с главным промыслом региона — солеварением. Рабочие таскали на плечах мешки с солью, она просыпалась на уши, из-за чего они постоянно шелушились и краснели."
+            },
+            {
+                question: "Как называется популярное среди молодёжи общественное пространство в самом центре Перми, где расположены скейт-парк, уличные тренажеры, амфитеатр и зоны для отдыха?",
+                options: ["Городская эспланада", "Парк Горького", "Экстрим-парк", "Сад Миндовского"],
+                correct: 2, 
+                image: "экстрим.jpg",
+                explanation: "ℹ️ <b>Исторический факт:</b> Пермский Экстрим-парк был открыт в 2009 году и стал первым бетонным спотом подобного масштаба в России, построенным по профессиональным американским чертежам."
+            },
+            {
+                question: "В каком известном российском комедийном сериале Пермь является основным местом действия, а его герои прославили город на всю страну?",
+                options: ["Реальные пацаны", "Интерны", "Универ", "Физрук"],
+                correct: 0,
+                image: "реальные пацаны.jpg",
+                explanation: "ℹ️ <b>Исторический факт:</b> Сериал «Реальные пацаны» снимался именно в Перми, а сам проект официально признан культурным достоянием Пермского края за точное отображение местного уральского колорита."
+            },
+            {
+                question: "Какая независимая концертная площадка Перми, расположенная в здании старинного кинотеатра, совмещает дух классики и современный лофт-дизайн, являясь центром притяжения для творческой молодёжи?",
+                options: ["ДК им. Солдатова", "Частная филармония «Триумф»", "Органный зал", "ДК Калинина"],
+                correct: 1, 
+                image: "триумф.jpg",
+                explanation: "ℹ️ <b>Исторический факт:</b> «Триумф» располагается в помещении одного из старейших кинотеатров дореволюционной Перми — бывший электро-театр «Художественный», открытый ещё в 1913 году."
+            },
+            {
+                question: "Какое грандиозное историческое событие, полностью преобразившее городскую инфраструктуру, парки и набережную, Пермь отпраздновала в 2023 году?",
+                options: ["250-летие города", "400-летие города", "100-летие университета", "300-летие города"],
+                correct: 3,
+                image: "300.jpg",
+                explanation: "ℹ️ <b>Исторический факт:</b> Годом основания Перми считается 1723 год, когда началось строительство Егошихинского медеплавильного завода. В 2023 году столица Прикамья отметила свой большой 300-летний юбилей."
+            },
+            {
+                question: "Какое культовое молодежное блюдо, ставшее гастрономическим символом Пермского края, традиционно готовится из тонкого теста с начинкой из мяса, грибов или пистиков (дикого хвоща)?",
+                options: ["Уральские пельмени", "Посикунчики", "Пермские шанежки", "Камские пироги"],
+                correct: 1, 
+                image: "посикунчики.jpg",
+                explanation: "ℹ️ <b>Исторический факт:</b> Посикунчики — это маленькие жареные пирожки. Своё название они получили из-за того, что внутри очень много бульона и при откусывании они брызжут («сикают»)."
+            },
+            {
+                question: "Как называется знаменитый пермский музей современного искусства, ставший в свое время эпицентром «пермской культурной революции»?",
+                options: ["Пермская галерея", "PERMM", "Музей древностей", "Дом Дягилева"],
+                correct: 1,
+                image: "permm.jpg",
+                explanation: "ℹ️ <b>Исторический факт:</b> Музей PERMM долгое время располагался в здании бывшего Речного вокзала и стал первым и самым громким музеем современного искусства в России за пределами Москвы и Санкт-Петербурга."
+            },
+            {
+                question: "Как называется один из самых современных и популярный среди молодежи концертный зал в Перми?",
+                options: ["Триумф", "Радиус", "Свобода", "IMALL"],
+                correct: 2,
+                image: "свобода.jpg",
+                explanation: "ℹ️ <b>Исторический факт:</b> «Свобода Концерт Холл» на ул. Краснофлотской — это одна из главных больших клубных площадок города, ориентированная на масштабные живые выступления современных молодежных артистов."
+            },
+            {
+                question: "Как называется один из самых современных, технологичных и крупных многофункциональных спортивных комплексов Перми, открытый в микрорайоне Парковый к 300-летию города для соревнований и концертов?",
+                options: ["Спортивный комплекс «Энергия»", "УДС «Молот»", "Спорткомплекс «Олимпия»", "Спортхолл"],
+                correct: 0,
+                image: "energy.jpg",
+                explanation: "ℹ️ <b>Исторический факт:</b> Новый спорткомплекс «Энергия» на Парковом был полностью реконструирован в рамках большой инфраструктурной программы «Пермь-300» и включает в себя бассейны, арены и теннисные корты."
+            }
+        ];
+        let quizDatabase = [];
+        let currentIdx = 0;
+        let userScore = 0;
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                let j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function prepareQuizData() {
+            quizDatabase = originalDatabase.map(item => {
+                const correctText = item.options[item.correct];
+                const shuffledOptions = shuffle([...item.options]);
+                const newCorrectIdx = shuffledOptions.indexOf(correctText);
+                
+                return {
+                    question: item.question,
+                    options: shuffledOptions,
+                    correct: newCorrectIdx,
+                    image: item.image,
+                    explanation: item.explanation
+                };
+            });
+            shuffle(quizDatabase);
+        }
+
+        function changeScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startQuiz() {
+            currentIdx = 0;
+            userScore = 0;
+            prepareQuizData();
+            changeScreen('game-screen');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            document.getElementById('explanation-field').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'none';
+
+            const data = quizDatabase[currentIdx];
+            
+            document.getElementById('progress-bar').innerText = `Вопрос ${currentIdx + 1} из ${quizDatabase.length}`;
+            document.getElementById('question-field').innerText = data.question;
+            
+            const imgElement = document.getElementById('quiz-img');
+            if (data.image) {
+                imgElement.src = data.image;
+                imgElement.style.display = 'block';
+                imgElement.onerror = function() { this.style.display = 'none'; };
+            } else {
+                imgElement.style.display = 'none';
+            }
+            
+            const optionsBox = document.getElementById('options-field');
+            optionsBox.innerHTML = "";
+            
+            data.options.forEach((opt, index) => {
+                const button = document.createElement('button');
+                button.className = "btn";
+                button.innerText = opt;
+                button.onclick = () => processAnswer(index);
+                optionsBox.appendChild(button);
+            });
+        }
+
+        function processAnswer(selectedIdx) {
+            const data = quizDatabase[currentIdx];
+            const optionsBox = document.getElementById('options-field');
+            const buttons = optionsBox.getElementsByClassName('btn');
+            
+            optionsBox.classList.add('disabled-clicks');
+            
+            if (selectedIdx === data.correct) {
+                userScore++;
+                buttons[selectedIdx].classList.add('correct-flash');
+                
+                setTimeout(() => {
+                    optionsBox.classList.remove('disabled-clicks');
+                    goToNextQuestion();
+                }, 1000); 
+            } else {
+                buttons[selectedIdx].classList.add('wrong-flash');
+                buttons[data.correct].classList.add('correct-flash');
+                
+                const expField = document.getElementById('explanation-field');
+                expField.innerHTML = data.explanation;
+                expField.style.display = 'block';
+                document.getElementById('next-btn').style.display = 'block';
+            }
+        }
+
+        function goToNextQuestion() {
+            const optionsBox = document.getElementById('options-field');
+            optionsBox.classList.remove('disabled-clicks');
+            
+            currentIdx++;
+            if (currentIdx < quizDatabase.length) {
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            changeScreen('result-screen');
+            document.getElementById('score-field').innerText = `${userScore} из ${quizDatabase.length}`;
+            
+            let rank = "";
+            if (userScore === quizDatabase.length) {
+                rank = "🧠 Настоящий гений, сверхразум!";
+            } else if (userScore >= 7) {
+                rank = "🐻 Почетный Пермяк соленые уши";
+            } else if (userScore >= 3) {
+                rank = "🦖 Динозавр из Пермского периода";
+            } else {
+                rank = "nice try bro((";
+            }
+            document.getElementById('rank-field').innerText = `Ваше звание: ${rank}`;
+        }
+
+        function shareResult() {
+            const rankText = document.getElementById('rank-field').innerText;
+            const scoreText = document.getElementById('score-field').innerText;
+            const shareText = `🚀 Я прошёл интерактивный квиз «Современная Пермь»!\n🎯 Мой результат: ${scoreText}.\n${rankText}\n\nПроверь свои знания!`;
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(shareText)
+                    .then(() => alert("Результат скопирован в буфер обмена!"))
+                    .catch(() => alert(shareText));
+            } else {
+                alert(shareText);
+            }
+        }
+
+        function restartQuiz() {
+            startQuiz();
+        }
+    </script>
+</body>
+</html>
